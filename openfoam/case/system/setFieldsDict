@@ -1,0 +1,25 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setFieldsDict;
+}
+
+#include "$FOAM_CASE/constant/conditions"
+
+defaultFieldValues ();
+
+regions
+(
+    boxToCell
+    {
+        box (1.765 -0.01 -0.25) (2.12 0.0861 -0.154);
+        fieldValues
+        (
+            volScalarFieldValue p $pExit
+            volScalarFieldValue T $Tduct
+            volVectorFieldValue U $Uduct
+        );
+    }
+);

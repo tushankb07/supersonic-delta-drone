@@ -1,0 +1,22 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      T;
+}
+
+#include "$FOAM_CASE/constant/conditions"
+
+dimensions     [0 0 0 1 0 0 0];
+internalField  uniform $TInf;
+
+boundaryField
+{
+    "(inlet|far)"                      { type fixedValue; value uniform $TInf; }
+    outlet                             { type zeroGradient; }
+    symmetry                           { type symmetryPlane; }
+    "(fuselage|lifting|intake|duct|sting)"{ type zeroGradient; }
+    ductExit                           { type zeroGradient; }
+    "proc.*"                           { type processor; value uniform $TInf; }
+}

@@ -1,0 +1,7 @@
+// About 0.2 million cells: quick test
+body    4;
+edge    5;
+lip     6;
+close   3;
+near    2;
+around  1;

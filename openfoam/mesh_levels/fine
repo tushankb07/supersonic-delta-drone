@@ -1,0 +1,7 @@
+// Several million cells: needs a bigger computer
+body    6;
+edge    7;
+lip     8;
+close   5;
+near    4;
+around  3;

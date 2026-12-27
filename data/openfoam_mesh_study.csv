@@ -1,0 +1,4 @@
+mesh,cells,wave_drag_N,CL,pressure_recovery
+coarse,183459,422.2,-0.0081,0.9738
+medium,386522,383.2,-0.0075,0.9749
+fine,1649974,350.5,-0.0077,0.9752

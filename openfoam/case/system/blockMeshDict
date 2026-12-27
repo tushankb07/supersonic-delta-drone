@@ -1,0 +1,27 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+// Half model: the symmetry plane is y = 0. x runs from nose to tail, z is up.
+scale 1;
+
+vertices
+(
+    (-9  0 -12) (13  0 -12) (13 12 -12) (-9 12 -12)
+    (-9  0  12) (13  0  12) (13 12  12) (-9 12  12)
+);
+
+blocks (hex (0 1 2 3 4 5 6 7) (55 30 60) simpleGrading (1 1 1));   // 0.4 m cells
+edges ();
+
+boundary
+(
+    inlet    { type patch;         faces ((0 4 7 3)); }
+    outlet   { type patch;         faces ((1 2 6 5)); }
+    far      { type patch;         faces ((3 7 6 2) (0 3 2 1) (4 5 6 7)); }
+    symmetry { type symmetryPlane; faces ((0 1 5 4)); }
+);

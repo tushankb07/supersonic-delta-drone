@@ -1,0 +1,118 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+
+// Cell size at level n is 0.4 m / 2^n. Level 6 is 6.25 mm.
+#include "meshLevels"
+
+castellatedMesh true;
+snap            true;
+addLayers       false;      // no boundary layer: the run has no friction
+
+geometry
+{
+    drone.stl
+    {
+        type triSurfaceMesh;
+        name drone;
+        regions
+        {
+            fuselage  { name fuselage; }
+            lifting   { name lifting; }      // wing and fin
+            intake    { name intake; }       // outside of the intake and the wedge above it
+            duct      { name duct; }         // inside of the intake
+            ductExit  { name ductExit; }     // where air leaves for the engine
+            sting     { name sting; }        // rod in place of the jet and wake
+        }
+    }
+    lip     { type searchableBox; min ( 1.73 -0.11 -0.27); max (1.80 0.11 -0.14); }
+    ductBox { type searchableBox; min ( 1.70 -0.10 -0.27); max (2.12 0.10 -0.12); }
+    near    { type searchableBox; min (-0.40 -1.00 -0.70); max (5.00 1.30  1.10); }
+    around  { type searchableBox; min (-1.50 -1.00 -2.00); max (6.00 2.50  2.50); }
+}
+
+castellatedMeshControls
+{
+    maxLocalCells        3000000;
+    maxGlobalCells       6000000;
+    minRefinementCells   5;
+    nCellsBetweenLevels  3;
+
+    features ( { file "drone.eMesh"; level $edge; } );
+
+    refinementSurfaces
+    {
+        drone
+        {
+            level ($body $body);
+            regions
+            {
+                fuselage { level ($body $body);     patchInfo { type wall; } }
+                lifting  { level ($body $edge);     patchInfo { type wall; } }
+                intake   { level ($edge $edge);     patchInfo { type wall; } }
+                duct     { level ($edge $edge);     patchInfo { type wall; } }
+                ductExit { level ($edge $edge);     patchInfo { type patch; } }
+                sting    { level (3 4);             patchInfo { type wall; } }
+            }
+        }
+    }
+
+    resolveFeatureAngle 30;
+
+    refinementRegions
+    {
+        lip     { mode inside;   levels ((1 $lip)); }
+        ductBox { mode inside;   levels ((1 $edge)); }
+        near    { mode inside;   levels ((1 $near)); }
+        around  { mode inside;   levels ((1 $around)); }
+        drone   { mode distance; levels ((0.08 $close)); }
+    }
+
+    locationInMesh (-1.013 1.017 1.011);
+    allowFreeStandingZoneFaces true;
+}
+
+snapControls
+{
+    nSmoothPatch            3;
+    tolerance               2;
+    nSolveIter              60;
+    nRelaxIter              5;
+    nFeatureSnapIter        12;
+    implicitFeatureSnap     false;
+    explicitFeatureSnap     true;
+    multiRegionFeatureSnap  false;
+}
+
+addLayersControls
+{
+    relativeSizes true;  layers {}  expansionRatio 1;  finalLayerThickness 0.3;
+    minThickness 0.1;  nGrow 0;  featureAngle 60;  nRelaxIter 3;
+    nSmoothSurfaceNormals 1;  nSmoothNormals 3;  nSmoothThickness 10;
+    maxFaceThicknessRatio 0.5;  maxThicknessToMedialRatio 0.3;
+    minMedianAxisAngle 90;  nBufferCellsNoExtrude 0;  nLayerIter 50;
+}
+
+meshQualityControls
+{
+    maxNonOrtho          65;
+    maxBoundarySkewness  20;
+    maxInternalSkewness  4;
+    maxConcave           80;
+    minVol               1e-14;
+    minTetQuality        1e-15;
+    minArea              -1;
+    minTwist             0.02;
+    minDeterminant       0.001;
+    minFaceWeight        0.05;
+    minVolRatio          0.01;
+    minTriangleTwist     -1;
+    nSmoothScale         4;
+    errorReduction       0.75;
+}
+
+mergeTolerance 1e-6;

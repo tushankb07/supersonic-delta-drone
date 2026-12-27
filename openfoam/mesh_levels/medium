@@ -1,0 +1,7 @@
+// About 0.5 million cells: used for the results in this repository
+body    5;
+edge    6;
+lip     7;
+close   4;
+near    3;
+around  2;
